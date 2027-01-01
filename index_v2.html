@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Somnia — Daily Wellness &amp; 12-Week Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-[#090d1a] via-[#0f172a] to-[#131c36] text-slate-100 font-sans min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Main App Container -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Top Header & Global Controls -->
+        <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+            <!-- Brand -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center shadow-lg shadow-indigo-950/50">
+                    <i data-lucide="moon-star" class="w-6 h-6 text-indigo-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white">Somnia</h1>
+                    <p class="text-xs sm:text-sm text-slate-400">Daily Wellness Tracker • Sleep, Nutrition, Exercise &amp; 12-Week Tasks</p>
+                </div>
+            </div>
+
+            <!-- Global Controls Bar -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Global Date Picker -->
+                <div class="flex items-center gap-2 bg-slate-900/80 backdrop-blur-md border border-slate-700/60 rounded-xl px-3 py-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-indigo-400"></i>
+                    <input
+                        id="globalDateInput"
+                        type="date"
+                        class="bg-transparent text-sm font-medium text-white focus:outline-none [color-scheme:dark]"
+                    />
+                </div>
+
+                <!-- Cloud Sync Status Pill -->
+                <div id="syncStatusPill" class="flex items-center gap-1.5 text-xs font-medium bg-slate-900/80 border border-slate-700/60 text-slate-300 px-3 py-2 rounded-xl" title="Persistence mode">
+                    <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="syncStatusText">Local Only</span>
+                </div>
+
+                <!-- Firebase Config Button -->
+                <button
+                    id="openFirebaseConfigBtn"
+                    type="button"
+                    class="text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/60 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5"
+                >
+                    <i data-lucide="cloud-cog" class="w-3.5 h-3.5 text-indigo-300"></i>
+                    <span>Cloud Config</span>
+                </button>
+
+                <!-- Auth Button -->
+                <button
+                    id="authBtn"
+                    type="button"
+                    class="text-xs font-medium bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-400/30 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5"
+                >
+                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                    <span id="authBtnLabel">Sign In</span>
+                </button>
+
+                <!-- Sample Data -->
+                <button
+                    id="loadSampleBtn"
+                    type="button"
+                    class="text-xs font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5"
+                >
+                    <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                    <span>Sample</span>
+                </button>
+
+                <!-- Export CSV -->
+                <button
+                    id="exportCsvBtn"
+                    type="button"
+                    class="text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/60 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5"
+                >
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>CSV</span>
+                </button>
+
+                <!-- JSON Backup -->
+                <button
+                    id="exportJsonBtn"
+                    type="button"
+                    class="text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/60 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5"
+                >
+                    <i data-lucide="file-json" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span>Backup</span>
+                </button>
+
+                <!-- JSON Restore -->
+                <label
+                    class="cursor-pointer text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/60 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5"
+                >
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>Restore</span>
+                    <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+                </label>
+
+                <!-- Clear All -->
+                <button
+                    id="clearAllBtn"
+                    type="button"
+                    class="text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5"
+                >
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Clear</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Primary Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 bg-slate-900/70 backdrop-blur-md border border-slate-700/60 p-1.5 rounded-2xl mb-7 overflow-x-auto">
+            <button data-tab="overview" class="tab-btn flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md shadow-indigo-900/40">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                Overview
+            </button>
+            <button data-tab="sleep" class="tab-btn flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+                Sleep
+            </button>
+            <button data-tab="food" class="tab-btn flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70">
+                <i data-lucide="utensils" class="w-4 h-4"></i>
+                Food
+            </button>
+            <button data-tab="exercise" class="tab-btn flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70">
+                <i data-lucide="dumbbell" class="w-4 h-4"></i>
+                Exercise
+            </button>
+            <button data-tab="tasks" class="tab-btn flex-1 min-w-[130px] py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70">
+                <i data-lucide="check-square" class="w-4 h-4"></i>
+                12-Week Tasks
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: OVERVIEW ==================== -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-semibold text-white">Daily Snapshot — <span id="overviewDateLabel" class="text-indigo-300"></span></h2>
+                <span class="text-xs text-slate-400">Change date in the top bar</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Sleep</span>
+                        <div class="p-2 rounded-xl bg-indigo-500/15 text-indigo-300"><i data-lucide="moon" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="ovSleepVal" class="text-2xl font-bold text-white">—</div>
+                    <p id="ovSleepSub" class="text-xs text-slate-400 mt-1">Not logged</p>
+                </div>
+
+                <div class="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Protein &amp; Fat</span>
+                        <div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-300"><i data-lucide="beef" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="ovMacrosVal" class="text-2xl font-bold text-white">0g / 0g</div>
+                    <p id="ovMacrosSub" class="text-xs text-slate-400 mt-1">0 meals logged</p>
+                </div>
+
+                <div class="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Sweets &amp; Drinks</span>
+                        <div class="p-2 rounded-xl bg-amber-500/15 text-amber-300"><i data-lucide="cup-soda" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="ovTreatsVal" class="text-2xl font-bold text-white">0</div>
+                    <p id="ovTreatsSub" class="text-xs text-slate-400 mt-1">Clean day so far</p>
+                </div>
+
+                <div class="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Exercise</span>
+                        <div class="p-2 rounded-xl bg-violet-500/15 text-violet-300"><i data-lucide="activity" class="w-4 h-4"></i></div>
+                    </div>
+                    <div id="ovExerciseVal" class="text-2xl font-bold text-white">0 min</div>
+                    <p id="ovExerciseSub" class="text-xs text-slate-400 mt-1">0 sessions logged</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/65 backdrop-blur-md border border-slate-700/55 rounded-2xl overflow-hidden shadow-xl shadow-slate-950/30">
+                <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-semibold text-white">Last 7 Days Summary</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Combined view across sleep, nutrition, treats, and exercise</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/40 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                                <th class="py-3.5 px-5 font-medium">Date</th>
+                                <th class="py-3.5 px-4 font-medium">Sleep (h)</th>
+                                <th class="py-3.5 px-4 font-medium">Protein (g)</th>
+                                <th class="py-3.5 px-4 font-medium">Fat (g)</th>
+                                <th class="py-3.5 px-4 font-medium">Sweets / Drinks</th>
+                                <th class="py-3.5 px-5 font-medium text-right">Exercise (min)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overviewTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: SLEEP ==================== -->
+        <section id="tab-sleep" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <h2 class="text-lg font-semibold text-white">Sleep &amp; Wake-Up Tracker</h2>
+                <div class="flex items-center gap-2.5 bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2 self-start sm:self-auto">
+                    <i data-lucide="target" class="w-4 h-4 text-indigo-400"></i>
+                    <label for="sleepTargetInput" class="text-xs font-medium text-slate-300">Target Sleep:</label>
+                    <input id="sleepTargetInput" type="number" min="1" max="16" step="0.5" value="8" class="w-14 bg-slate-800 border border-slate-600/70 rounded-lg px-2 py-1 text-center text-xs font-semibold text-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                    <span class="text-xs text-slate-400">hrs</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Avg Duration</span>
+                    <div id="sleepStatAvg" class="text-2xl font-bold text-white mt-2">—</div>
+                    <p class="text-xs text-slate-400 mt-1">All logged nights</p>
+                </div>
+                <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Last Sleep</span>
+                    <div id="sleepStatLast" class="text-2xl font-bold text-white mt-2">—</div>
+                    <p class="text-xs text-slate-400 mt-1">Most recent log</p>
+                </div>
+                <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Target Status</span>
+                    <div id="sleepStatTarget" class="text-2xl font-bold text-white mt-2">0%</div>
+                    <p class="text-xs text-slate-400 mt-1">Nights meeting goal</p>
+                </div>
+                <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Logs Count</span>
+                    <div id="sleepStatCount" class="text-2xl font-bold text-white mt-2">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Total nights recorded</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="sleepFormTitle" class="text-base font-semibold text-white">Log Sleep Session</h3>
+                        <button id="sleepCancelEditBtn" type="button" class="hidden text-xs text-slate-400 hover:text-white underline">Cancel edit</button>
+                    </div>
+                    <form id="sleepForm" class="space-y-4">
+                        <input type="hidden" id="sleepEditId" value="">
+                        <div>
+                            <label for="sleepDateInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Wake-Up Date</label>
+                            <input id="sleepDateInput" type="date" required class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 [color-scheme:dark]" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="sleepTimeInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Sleep Time</label>
+                                <input id="sleepTimeInput" type="time" value="23:00" required class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 [color-scheme:dark]" />
+                            </div>
+                            <div>
+                                <label for="wakeTimeInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Wake-Up Time</label>
+                                <input id="wakeTimeInput" type="time" value="07:00" required class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 [color-scheme:dark]" />
+                            </div>
+                        </div>
+                        <div class="bg-indigo-950/40 border border-indigo-500/25 rounded-xl px-4 py-3 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-indigo-300/80 block">Estimated Duration</span>
+                                <span id="sleepLivePreview" class="text-xl font-bold text-indigo-100">8h 00m</span>
+                            </div>
+                            <span id="sleepLiveBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">On target</span>
+                        </div>
+                        <div>
+                            <label for="sleepNotesInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Notes (Optional)</label>
+                            <input id="sleepNotesInput" type="text" maxlength="120" placeholder="e.g., No caffeine afternoon" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Save Sleep Log</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-7 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-semibold text-white">Recent Sleep Duration</h3>
+                        <span class="text-xs text-slate-400">Dashed line = target</span>
+                    </div>
+                    <div class="relative flex-1 min-h-[250px] w-full">
+                        <canvas id="sleepChart"></canvas>
+                        <div id="sleepChartEmpty" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 bg-slate-900/40 rounded-xl border border-dashed border-slate-700/70">No sleep data yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/65 border border-slate-700/55 rounded-2xl overflow-hidden">
+                <div class="p-5 border-b border-slate-800/80">
+                    <h3 class="text-base font-semibold text-white">Sleep History</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/40 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                                <th class="py-3 px-5 font-medium">Date</th>
+                                <th class="py-3 px-4 font-medium">Sleep</th>
+                                <th class="py-3 px-4 font-medium">Wake-Up</th>
+                                <th class="py-3 px-4 font-medium">Duration</th>
+                                <th class="py-3 px-4 font-medium">Notes</th>
+                                <th class="py-3 px-5 font-medium text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sleepTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="sleepTableEmpty" class="py-10 text-center text-xs text-slate-400">No sleep logs yet.</div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FOOD & DRINKS ==================== -->
+        <section id="tab-food" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <h2 class="text-lg font-semibold text-white">Food &amp; Drinks — <span id="foodDateLabel" class="text-emerald-300"></span></h2>
+                <div class="flex flex-wrap items-center gap-2.5 bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2">
+                    <label class="text-xs text-slate-300 flex items-center gap-1.5">
+                        Protein goal:
+                        <input id="proteinTargetInput" type="number" min="20" max="400" step="5" value="120" class="w-14 bg-slate-800 border border-slate-600/70 rounded-lg px-1.5 py-0.5 text-center text-xs font-semibold text-emerald-300 focus:outline-none" />g
+                    </label>
+                    <span class="text-slate-600">|</span>
+                    <label class="text-xs text-slate-300 flex items-center gap-1.5">
+                        Fat goal:
+                        <input id="fatTargetInput" type="number" min="15" max="250" step="5" value="65" class="w-14 bg-slate-800 border border-slate-600/70 rounded-lg px-1.5 py-0.5 text-center text-xs font-semibold text-amber-300 focus:outline-none" />g
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-900/65 border border-slate-700/55 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Daily Protein</span>
+                        <span id="foodProteinRatio" class="text-sm font-semibold text-emerald-300">0g / 120g</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="foodProteinBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="foodProteinPct" class="text-xs text-slate-400 mt-2">0% of daily target</p>
+                </div>
+
+                <div class="bg-slate-900/65 border border-slate-700/55 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Daily Fat</span>
+                        <span id="foodFatRatio" class="text-sm font-semibold text-amber-300">0g / 65g</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="foodFatBar" class="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="foodFatPct" class="text-xs text-slate-400 mt-2">0% of daily target</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-6 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6 space-y-5">
+                    <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                        <i data-lucide="utensils-crossed" class="w-4 h-4 text-emerald-400"></i>
+                        Add Meal (Protein &amp; Fat)
+                    </h3>
+                    <form id="mealForm" class="space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="mealTypeInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Meal Type</label>
+                                <select id="mealTypeInput" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                                    <option value="Breakfast">Breakfast</option>
+                                    <option value="Lunch">Lunch</option>
+                                    <option value="Dinner">Dinner</option>
+                                    <option value="Snack">Snack</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="mealNameInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Meal Name</label>
+                                <input id="mealNameInput" type="text" required placeholder="e.g., Chicken rice bowl" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="mealProteinInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Protein (g)</label>
+                                <input id="mealProteinInput" type="number" min="0" max="300" step="0.5" required placeholder="35" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+                            </div>
+                            <div>
+                                <label for="mealFatInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Fat (g)</label>
+                                <input id="mealFatInput" type="number" min="0" max="200" step="0.5" required placeholder="14" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Add Meal for Selected Date
+                        </button>
+                    </form>
+
+                    <div class="border-t border-slate-800 pt-4">
+                        <h4 class="text-xs font-medium uppercase tracking-wider text-slate-400 mb-2.5">Meals on Selected Date</h4>
+                        <div id="selectedDateMealsList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="cookie" class="w-4 h-4 text-amber-400"></i>
+                            Sweets &amp; Unhealthy Drinks
+                        </h3>
+                        <span id="treatsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0 today</span>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs text-slate-400 mb-2">Quick add:</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-quick-name="Soda" data-quick-cat="Unhealthy Drink" data-quick-qty="1 can" class="quick-treat-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 px-2.5 py-1.5 rounded-lg transition">+ Soda (1 can)</button>
+                            <button type="button" data-quick-name="Energy Drink" data-quick-cat="Unhealthy Drink" data-quick-qty="500ml" class="quick-treat-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 px-2.5 py-1.5 rounded-lg transition">+ Energy Drink</button>
+                            <button type="button" data-quick-name="Cookies" data-quick-cat="Sweet" data-quick-qty="2 cookies" class="quick-treat-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 px-2.5 py-1.5 rounded-lg transition">+ Cookies</button>
+                            <button type="button" data-quick-name="Chocolate Bar" data-quick-cat="Sweet" data-quick-qty="1 bar" class="quick-treat-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 px-2.5 py-1.5 rounded-lg transition">+ Chocolate</button>
+                            <button type="button" data-quick-name="Ice Cream" data-quick-cat="Sweet" data-quick-qty="1 cup" class="quick-treat-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 px-2.5 py-1.5 rounded-lg transition">+ Ice Cream</button>
+                        </div>
+                    </div>
+
+                    <form id="treatForm" class="space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="treatNameInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Item Name</label>
+                                <input id="treatNameInput" type="text" required placeholder="e.g., Milk tea, donut" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+                            </div>
+                            <div>
+                                <label for="treatCategoryInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Category</label>
+                                <select id="treatCategoryInput" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                                    <option value="Sweet">Sweet</option>
+                                    <option value="Unhealthy Drink">Unhealthy Drink</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="treatQtyInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Quantity / Size (Optional)</label>
+                            <input id="treatQtyInput" type="text" placeholder="e.g., 1 can, 2 pieces, 500ml" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+                        </div>
+                        <button type="submit" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Log Sweet / Unhealthy Drink
+                        </button>
+                    </form>
+
+                    <div class="border-t border-slate-800 pt-4">
+                        <h4 class="text-xs font-medium uppercase tracking-wider text-slate-400 mb-2.5">Consumed on Selected Date</h4>
+                        <div id="selectedDateTreatsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6">
+                <h3 class="text-base font-semibold text-white mb-4">Daily Protein &amp; Fat Intake (Recent Days)</h3>
+                <div class="relative h-64 w-full">
+                    <canvas id="foodChart"></canvas>
+                    <div id="foodChartEmpty" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 bg-slate-900/40 rounded-xl border border-dashed border-slate-700/70">No meal data yet</div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/65 border border-slate-700/55 rounded-2xl overflow-hidden">
+                <div class="p-5 border-b border-slate-800/80">
+                    <h3 class="text-base font-semibold text-white">Food &amp; Drinks Daily History</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/40 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                                <th class="py-3 px-5 font-medium">Date</th>
+                                <th class="py-3 px-4 font-medium">Total Protein</th>
+                                <th class="py-3 px-4 font-medium">Total Fat</th>
+                                <th class="py-3 px-4 font-medium">Meals</th>
+                                <th class="py-3 px-5 font-medium text-right">Sweets / Drinks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="foodSummaryTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="foodTableEmpty" class="py-10 text-center text-xs text-slate-400">No food or drink records yet.</div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: EXERCISE ==================== -->
+        <section id="tab-exercise" class="tab-panel hidden space-y-6">
+            <h2 class="text-lg font-semibold text-white">Exercise Tracker</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Selected Day</span>
+                    <div id="exStatToday" class="text-2xl font-bold text-white mt-2">0 min</div>
+                    <p class="text-xs text-slate-400 mt-1">Active minutes on chosen date</p>
+                </div>
+                <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Last 7 Days</span>
+                    <div id="exStatWeekMins" class="text-2xl font-bold text-white mt-2">0 min</div>
+                    <p class="text-xs text-slate-400 mt-1">Total active minutes</p>
+                </div>
+                <div class="bg-slate-900/60 border border-slate-700/50 rounded-2xl p-5">
+                    <span class="text-xs uppercase tracking-wider text-slate-400">Sessions (7 Days)</span>
+                    <div id="exStatWeekSessions" class="text-2xl font-bold text-white mt-2">0</div>
+                    <p class="text-xs text-slate-400 mt-1">Workouts logged</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="exFormTitle" class="text-base font-semibold text-white">Log Workout</h3>
+                        <button id="exCancelEditBtn" type="button" class="hidden text-xs text-slate-400 hover:text-white underline">Cancel edit</button>
+                    </div>
+                    <form id="exerciseForm" class="space-y-3.5">
+                        <input type="hidden" id="exEditId" value="">
+                        <div>
+                            <label for="exDateInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Date</label>
+                            <input id="exDateInput" type="date" required class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 [color-scheme:dark]" />
+                        </div>
+                        <div>
+                            <label for="exTypeSelect" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Exercise Type</label>
+                            <select id="exTypeSelect" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50">
+                                <option value="Walking / Commute">Walking / Commute</option>
+                                <option value="Exercise Bike / HIIT">Exercise Bike / HIIT</option>
+                                <option value="Abs / Core">Abs / Core</option>
+                                <option value="Strength Training">Strength Training</option>
+                                <option value="Running">Running</option>
+                                <option value="Cycling">Cycling</option>
+                                <option value="Other">Other (Custom)</option>
+                            </select>
+                        </div>
+                        <div id="exCustomTypeWrapper" class="hidden">
+                            <label for="exCustomTypeInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Custom Exercise Name</label>
+                            <input id="exCustomTypeInput" type="text" placeholder="e.g., Swimming, Yoga" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="exDurationInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Duration (min)</label>
+                                <input id="exDurationInput" type="number" min="1" max="600" required placeholder="30" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50" />
+                            </div>
+                            <div>
+                                <label for="exIntensityInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Intensity</label>
+                                <select id="exIntensityInput" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50">
+                                    <option value="Low">Low</option>
+                                    <option value="Moderate" selected>Moderate</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="exNotesInput" class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Notes (Optional)</label>
+                            <input id="exNotesInput" type="text" maxlength="120" placeholder="e.g., 5 intervals, felt strong" class="w-full bg-slate-800/80 border border-slate-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50" />
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Save Workout</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-7 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6 flex flex-col">
+                    <h3 class="text-base font-semibold text-white mb-4">Daily Exercise Minutes (Last 14 Days)</h3>
+                    <div class="relative flex-1 min-h-[250px] w-full">
+                        <canvas id="exerciseChart"></canvas>
+                        <div id="exerciseChartEmpty" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 bg-slate-900/40 rounded-xl border border-dashed border-slate-700/70">No exercise data yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/65 border border-slate-700/55 rounded-2xl overflow-hidden">
+                <div class="p-5 border-b border-slate-800/80">
+                    <h3 class="text-base font-semibold text-white">Exercise History</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950/40 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                                <th class="py-3 px-5 font-medium">Date</th>
+                                <th class="py-3 px-4 font-medium">Exercise</th>
+                                <th class="py-3 px-4 font-medium">Duration</th>
+                                <th class="py-3 px-4 font-medium">Intensity</th>
+                                <th class="py-3 px-4 font-medium">Notes</th>
+                                <th class="py-3 px-5 font-medium text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="exTableEmpty" class="py-10 text-center text-xs text-slate-400">No exercise logs yet.</div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: 12-WEEK TASKS ==================== -->
+        <section id="tab-tasks" class="tab-panel hidden space-y-6">
+            <!-- Cycle Plan Header & Goals A, B, C -->
+            <div class="bg-slate-900/65 border border-slate-700/55 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-semibold text-white">12-Week Year Task Tracker</h2>
+                        <p class="text-xs text-slate-400">Blank-slate weekly planning, priority buckets, habits &amp; daily themes</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-2 bg-slate-800/80 border border-slate-600/70 rounded-xl px-3 py-1.5 text-xs text-slate-300">
+                            <span>Duration:</span>
+                            <input id="tasks12DurationInput" type="text" placeholder="e.g., 1/1 – 3/26" class="bg-transparent text-white placeholder-slate-500 w-32 focus:outline-none" />
+                        </label>
+                        <button id="clear12WeekBtn" type="button" class="text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/30 px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                            <span>Clear Week</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-3">
+                        <label class="block text-[11px] uppercase tracking-wider font-semibold text-rose-300 mb-1">Goal A</label>
+                        <input id="goalAInput" type="text" placeholder="Enter Goal A..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-3">
+                        <label class="block text-[11px] uppercase tracking-wider font-semibold text-indigo-300 mb-1">Goal B</label>
+                        <input id="goalBInput" type="text" placeholder="Enter Goal B..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
+                    </div>
+                    <div class="bg-slate-800/50 border border-slate-700/60 rounded-xl p-3">
+                        <label class="block text-[11px] uppercase tracking-wider font-semibold text-emerald-300 mb-1">Goal C</label>
+                        <input id="goalCInput" type="text" placeholder="Enter Goal C..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Week Selector Bar (Weeks 1-14) -->
+            <div class="flex items-center gap-1.5 bg-slate-900/70 border border-slate-700/60 p-1.5 rounded-2xl overflow-x-auto">
+                <div id="week12Tabs" class="flex items-center gap-1.5 flex-nowrap"></div>
+            </div>
+
+            <!-- Weekly Focus & KPIs + Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 id="week12Heading" class="text-base font-semibold text-white">Week 1 — Focus &amp; Execution</h3>
+                        <span id="week12HoursBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">0h / 0h planned</span>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-medium text-slate-300">Weekly Execution Score</span>
+                            <span id="week12ScoreText" class="text-xs font-bold text-indigo-300">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="week12ScoreBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Weekly Focus Items</span>
+                            <button id="addWeek12FocusBtn" type="button" class="text-xs font-medium text-indigo-300 hover:text-indigo-200 flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Focus
+                            </button>
+                        </div>
+                        <div id="week12FocusList" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-semibold text-white">Planned vs. Actual Hours</h3>
+                        <span class="text-xs text-slate-400">By priority</span>
+                    </div>
+                    <div class="relative flex-1 min-h-[210px] w-full">
+                        <canvas id="tasks12Chart"></canvas>
+                        <div id="tasks12ChartEmpty" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 bg-slate-900/40 rounded-xl border border-dashed border-slate-700/70">Add tasks to see hours chart</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Priority Task Buckets (Red, Yellow, Green, Extra) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Red -->
+                <div class="bg-slate-900/65 border border-rose-500/30 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <h4 class="text-sm font-semibold text-rose-200">Red — Critical</h4>
+                        </div>
+                        <button type="button" data-add-task-bucket="red" class="text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/30 px-2.5 py-1 rounded-lg transition">+ Add Task</button>
+                    </div>
+                    <div id="bucket-red" class="space-y-2"></div>
+                </div>
+
+                <!-- Yellow -->
+                <div class="bg-slate-900/65 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <h4 class="text-sm font-semibold text-amber-200">Yellow — Important</h4>
+                        </div>
+                        <button type="button" data-add-task-bucket="yellow" class="text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 px-2.5 py-1 rounded-lg transition">+ Add Task</button>
+                    </div>
+                    <div id="bucket-yellow" class="space-y-2"></div>
+                </div>
+
+                <!-- Green -->
+                <div class="bg-slate-900/65 border border-emerald-500/30 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <h4 class="text-sm font-semibold text-emerald-200">Green — Flex</h4>
+                        </div>
+                        <button type="button" data-add-task-bucket="green" class="text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 px-2.5 py-1 rounded-lg transition">+ Add Task</button>
+                    </div>
+                    <div id="bucket-green" class="space-y-2"></div>
+                </div>
+
+                <!-- Extra -->
+                <div class="bg-slate-900/65 border border-indigo-500/30 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+                            <h4 class="text-sm font-semibold text-indigo-200">Extra — Bonus</h4>
+                        </div>
+                        <button type="button" data-add-task-bucket="extra" class="text-xs font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 px-2.5 py-1 rounded-lg transition">+ Add Task</button>
+                    </div>
+                    <div id="bucket-extra" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Weekly Habits & Daily Themes -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-semibold text-white">Weekly Habits</h4>
+                        <button id="addWeek12HabitBtn" type="button" class="text-xs font-medium text-emerald-300 hover:text-emerald-200 flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Habit
+                        </button>
+                    </div>
+                    <div id="week12HabitsList" class="space-y-2"></div>
+                </div>
+
+                <div class="lg:col-span-7 bg-slate-900/65 border border-slate-700/55 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-semibold text-white">Daily Themes (Saturday – Friday)</h4>
+                        <span class="text-xs text-slate-400">Editable per week</span>
+                    </div>
+                    <div id="week12ThemesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase Config Modal -->
+    <div id="firebaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="cloud-cog" class="w-5 h-5 text-indigo-400"></i>
+                    Firebase Cloud Sync Config
+                </h3>
+                <button id="closeFirebaseModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Paste your Firebase project keys (or a JSON object) to enable Google Sign-In &amp; Firestore sync across devices. Saved locally in your browser; leave blank for Local-Only mode.
+            </p>
+            <form id="firebaseConfigForm" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">API Key</label>
+                        <input id="fbApiKey" type="text" required placeholder="AIza..." class="w-full bg-slate-800 border border-slate-600/70 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Project ID</label>
+                        <input id="fbProjectId" type="text" required placeholder="my-app-123" class="w-full bg-slate-800 border border-slate-600/70 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Auth Domain (Optional)</label>
+                    <input id="fbAuthDomain" type="text" placeholder="my-app-123.firebaseapp.com" class="w-full bg-slate-800 border border-slate-600/70 rounded-xl px-3 py-2 text-xs text-white focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Or Paste Full Config JSON</label>
+                    <textarea id="fbJsonPaste" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full bg-slate-800 border border-slate-600/70 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none"></textarea>
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button id="clearFirebaseConfigBtn" type="button" class="text-xs font-medium text-rose-300 hover:text-rose-200 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20">Use Local-Only</button>
+                    <div class="flex items-center gap-2">
+                        <button id="cancelFirebaseModalBtn" type="button" class="text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl">Cancel</button>
+                        <button type="submit" class="text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-xl font-semibold">Save &amp; Connect</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CSV Export Range Modal -->
+    <div id="csvExportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white flex items-center gap-2">
+                    <i data-lucide="download" class="w-5 h-5 text-emerald-400"></i>
+                    Export CSV
+                </h3>
+                <button id="closeCsvModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-400">Choose a date range for wellness logs. Exports are encoded as UTF-8 with BOM so Excel opens Japanese characters without mojibake (文字化け).</p>
+            <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-csv-preset="7d" class="csv-preset-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 px-2.5 py-1.5 rounded-lg transition">Last 7 days</button>
+                <button type="button" data-csv-preset="14d" class="csv-preset-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 px-2.5 py-1.5 rounded-lg transition">Last 14 days</button>
+                <button type="button" data-csv-preset="30d" class="csv-preset-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 px-2.5 py-1.5 rounded-lg transition">Last 30 days</button>
+                <button type="button" data-csv-preset="all" class="csv-preset-btn text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 px-2.5 py-1.5 rounded-lg transition">All dates</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="csvStartDate" class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">Start Date</label>
+                    <input id="csvStartDate" type="date" class="w-full bg-slate-800 border border-slate-600/70 rounded-xl px-3 py-2 text-xs text-white focus:outline-none [color-scheme:dark]" />
+                </div>
+                <div>
+                    <label for="csvEndDate" class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">End Date</label>
+                    <input id="csvEndDate" type="date" class="w-full bg-slate-800 border border-slate-600/70 rounded-xl px-3 py-2 text-xs text-white focus:outline-none [color-scheme:dark]" />
+                </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="csvIncludeTasks12" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-0" />
+                <span>Include 12-Week Tasks (all weeks)</span>
+            </label>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button id="cancelCsvModalBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition">Cancel</button>
+                <button id="confirmCsvExportBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-500 transition">Download CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <h3 id="modalTitle" class="text-lg font-semibold text-white mb-2">Confirm action</h3>
+            <p id="modalMessage" class="text-sm text-slate-400 mb-6"></p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition">Cancel</button>
+                <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-500 transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-800 border border-slate-600/80 text-white text-sm px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">Saved!</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const STORAGE_KEY = 'somnia_wellness_v2';
+        const FB_CONFIG_KEY = 'somnia_firebase_config_v1';
+        const WEEK_DAYS = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+        function createBlankWeek12(weekNumber) {
+            return {
+                weekNumber,
+                focus: [],
+                tasks: [],
+                habits: [],
+                themes: Object.fromEntries(WEEK_DAYS.map(d => [d, '']))
+            };
+        }
+
+        function createDefaultTasks12Week() {
+            const weeks = {};
+            for (let w = 1; w <= 14; w++) {
+                weeks[w] = createBlankWeek12(w);
+            }
+            return {
+                duration: '',
+                goals: { A: '', B: '', C: '' },
+                selectedWeek: 1,
+                weeks,
+                updatedAt: Date.now()
+            };
+        }
+
+        // State with soft-delete tombstones (deletedAt per collection item id)
+        let state = {
+            sleep: [],      // { id, date, sleepTime, wakeTime, durationMinutes, notes, updatedAt }
+            meals: [],      // { id, date, type, name, protein, fat, updatedAt }
+            treats: [],     // { id, date, name, category, quantity, updatedAt }
+            exercises: [],  // { id, date, type, duration, intensity, notes, updatedAt }
+            tasks12Week: createDefaultTasks12Week(),
+            tombstones: { sleep: {}, meals: {}, treats: {}, exercises: {}, tasks12Week: {} },
+            goals: { sleepHours: 8, proteinGrams: 120, fatGrams: 65 },
+            updatedAt: Date.now()
+        };
+
+        let activeTab = 'overview';
+        let selectedDate = new Date().toISOString().split('T')[0];
+        let charts = { sleep: null, food: null, exercise: null, tasks12: null };
+        let toastTimer = null;
+        let pendingConfirm = null;
+
+        // Firebase runtime state
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let fbUser = null;
+        let fbUnsubAuth = null;
+
+        // ---------- Helpers ----------
+        function safeText(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function calcSleepMinutes(sleepStr, wakeStr) {
+            if (!sleepStr || !wakeStr) return 0;
+            const [sH, sM] = sleepStr.split(':').map(Number);
+            const [wH, wM] = wakeStr.split(':').map(Number);
+            let s = sH * 60 + sM;
+            let w = wH * 60 + wM;
+            if (w <= s) w += 1440;
+            return w - s;
+        }
+
+        function fmtDuration(mins) {
+            const h = Math.floor(mins / 60);
+            const m = Math.round(mins % 60);
+            return `${h}h ${String(m).padStart(2, '0')}m`;
+        }
+
+        function fmtDateShort(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function getLastNDates(n) {
+            const arr = [];
+            const base = new Date(selectedDate + 'T00:00:00');
+            for (let i = n - 1; i >= 0; i--) {
+                const dt = new Date(base);
+                dt.setDate(dt.getDate() - i);
+                arr.push(dt.toISOString().split('T')[0]);
+            }
+            return arr;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        function openModal(title, message, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            pendingConfirm = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirm = null;
+        }
+
+        function updateSyncPill(mode, label) {
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncStatusText');
+            text.textContent = label;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                mode === 'synced' ? 'bg-emerald-400' :
+                mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
+                mode === 'error' ? 'bg-rose-400' : 'bg-slate-400'
+            );
+            document.getElementById('authBtnLabel').textContent = fbUser ? 'Sign Out' : 'Sign In';
+        }
+
+        // ---------- Local Storage & Tombstone Merge ----------
+        function normalizeTasks12Week(raw) {
+            const base = createDefaultTasks12Week();
+            if (!raw || typeof raw !== 'object') return base;
+            base.duration = typeof raw.duration === 'string' ? raw.duration : '';
+            base.goals = {
+                A: typeof raw.goals?.A === 'string' ? raw.goals.A : '',
+                B: typeof raw.goals?.B === 'string' ? raw.goals.B : '',
+                C: typeof raw.goals?.C === 'string' ? raw.goals.C : ''
+            };
+            const sel = Number(raw.selectedWeek);
+            base.selectedWeek = (sel >= 1 && sel <= 14) ? sel : 1;
+            base.updatedAt = raw.updatedAt || Date.now();
+
+            for (let w = 1; w <= 14; w++) {
+                const src = raw.weeks?.[w] || raw.weeks?.[String(w)] || {};
+                const themes = Object.fromEntries(WEEK_DAYS.map(d => [d, typeof src.themes?.[d] === 'string' ? src.themes[d] : '']));
+                base.weeks[w] = {
+                    weekNumber: w,
+                    focus: Array.isArray(src.focus) ? src.focus.map(f => ({
+                        id: f.id || `${Date.now()}_${Math.random()}`,
+                        label: String(f.label || ''),
+                        pct: Math.max(0, Math.min(100, Number(f.pct) || 0)),
+                        updatedAt: f.updatedAt || Date.now()
+                    })) : [],
+                    tasks: Array.isArray(src.tasks) ? src.tasks.map(t => ({
+                        id: t.id || `${Date.now()}_${Math.random()}`,
+                        priority: ['red', 'yellow', 'green', 'extra'].includes(t.priority) ? t.priority : 'red',
+                        title: String(t.title || ''),
+                        planned: Math.max(0, Number(t.planned) || 0),
+                        actual: Math.max(0, Number(t.actual) || 0),
+                        pct: Math.max(0, Math.min(100, Number(t.pct) || 0)),
+                        updatedAt: t.updatedAt || Date.now()
+                    })) : [],
+                    habits: Array.isArray(src.habits) ? src.habits.map(h => ({
+                        id: h.id || `${Date.now()}_${Math.random()}`,
+                        label: String(h.label || ''),
+                        pct: Math.max(0, Math.min(100, Number(h.pct) || 0)),
+                        updatedAt: h.updatedAt || Date.now()
+                    })) : [],
+                    themes
+                };
+            }
+            return base;
+        }
+
+        function normalizeState(parsed) {
+            return {
+                sleep: Array.isArray(parsed?.sleep) ? parsed.sleep : [],
+                meals: Array.isArray(parsed?.meals) ? parsed.meals : [],
+                treats: Array.isArray(parsed?.treats) ? parsed.treats : [],
+                exercises: Array.isArray(parsed?.exercises) ? parsed.exercises : [],
+                tasks12Week: normalizeTasks12Week(parsed?.tasks12Week),
+                tombstones: {
+                    sleep: parsed?.tombstones?.sleep || {},
+                    meals: parsed?.tombstones?.meals || {},
+                    treats: parsed?.tombstones?.treats || {},
+                    exercises: parsed?.tombstones?.exercises || {},
+                    tasks12Week: parsed?.tombstones?.tasks12Week || {}
+                },
+                goals: {
+                    sleepHours: parsed?.goals?.sleepHours ?? 8,
+                    proteinGrams: parsed?.goals?.proteinGrams ?? 120,
+                    fatGrams: parsed?.goals?.fatGrams ?? 65
+                },
+                updatedAt: parsed?.updatedAt || Date.now()
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) state = normalizeState(JSON.parse(raw));
+            } catch (err) {
+                console.error('Failed to load local state:', err);
+            }
+            document.getElementById('sleepTargetInput').value = state.goals.sleepHours;
+            document.getElementById('proteinTargetInput').value = state.goals.proteinGrams;
+            document.getElementById('fatTargetInput').value = state.goals.fatGrams;
+        }
+
+        function mergeCollections(localArr, remoteArr, localTomb, remoteTomb) {
+            const mergedTomb = { ...localTomb };
+            Object.entries(remoteTomb || {}).forEach(([id, ts]) => {
+                mergedTomb[id] = Math.max(mergedTomb[id] || 0, ts || 0);
+            });
+
+            const byId = new Map();
+            [...(localArr || []), ...(remoteArr || [])].forEach(item => {
+                if (!item || item.id === undefined) return;
+                const key = String(item.id);
+                const deletedAt = mergedTomb[key] || 0;
+                const itemTs = item.updatedAt || 0;
+                if (deletedAt > itemTs) return; // Respect tombstone
+                const prev = byId.get(key);
+                if (!prev || itemTs >= (prev.updatedAt || 0)) {
+                    byId.set(key, item);
+                }
+            });
+            return { items: [...byId.values()], tombstones: mergedTomb };
+        }
+
+        function mergeTasks12Week(localT, remoteT, localTomb, remoteTomb) {
+            const mergedTomb = { ...(localTomb || {}) };
+            Object.entries(remoteTomb || {}).forEach(([id, ts]) => {
+                mergedTomb[id] = Math.max(mergedTomb[id] || 0, ts || 0);
+            });
+
+            const normLocal = normalizeTasks12Week(localT);
+            const normRemote = normalizeTasks12Week(remoteT);
+            const remoteIsNewer = (normRemote.updatedAt || 0) > (normLocal.updatedAt || 0);
+
+            const merged = createDefaultTasks12Week();
+            merged.duration = remoteIsNewer ? (normRemote.duration || normLocal.duration) : (normLocal.duration || normRemote.duration);
+            merged.goals = {
+                A: remoteIsNewer ? (normRemote.goals.A || normLocal.goals.A) : (normLocal.goals.A || normRemote.goals.A),
+                B: remoteIsNewer ? (normRemote.goals.B || normLocal.goals.B) : (normLocal.goals.B || normRemote.goals.B),
+                C: remoteIsNewer ? (normRemote.goals.C || normLocal.goals.C) : (normLocal.goals.C || normRemote.goals.C)
+            };
+            merged.selectedWeek = normLocal.selectedWeek || normRemote.selectedWeek || 1;
+            merged.updatedAt = Math.max(normLocal.updatedAt || 0, normRemote.updatedAt || 0);
+
+            for (let w = 1; w <= 14; w++) {
+                const lw = normLocal.weeks[w];
+                const rw = normRemote.weeks[w];
+                merged.weeks[w].focus = mergeCollections(lw.focus, rw.focus, mergedTomb, {}).items;
+                merged.weeks[w].tasks = mergeCollections(lw.tasks, rw.tasks, mergedTomb, {}).items;
+                merged.weeks[w].habits = mergeCollections(lw.habits, rw.habits, mergedTomb, {}).items;
+                WEEK_DAYS.forEach(d => {
+                    merged.weeks[w].themes[d] = remoteIsNewer ? (rw.themes[d] || lw.themes[d]) : (lw.themes[d] || rw.themes[d]);
+                });
+            }
+            return { data: merged, tombstones: mergedTomb };
+        }
+
+        function buildDayPayload(dateStr) {
+            return {
+                date: dateStr,
+                sleep: state.sleep.filter(x => x.date === dateStr),
+                meals: state.meals.filter(x => x.date === dateStr),
+                treats: state.treats.filter(x => x.date === dateStr),
+                exercises: state.exercises.filter(x => x.date === dateStr),
+                goals: state.goals,
+                updatedAt: Date.now()
+            };
+        }
+
+        async function pushTasks12WeekToFirestore() {
+            if (!fbDb || !fbUser) return;
+            await setDoc(doc(fbDb, 'users', fbUser.uid, 'wellness_meta', 'tasks12Week'), {
+                tasks12Week: state.tasks12Week,
+                tombstones: state.tombstones.tasks12Week || {},
+                updatedAt: Date.now()
+            }, { merge: true });
+        }
+
+        async function pushDatesToFirestore(dates, includeTasks12 = false) {
+            if (!fbDb || !fbUser) return;
+            updateSyncPill('syncing', 'Syncing...');
+            try {
+                const uniqueDates = [...new Set(dates || [])];
+                for (const d of uniqueDates) {
+                    const payload = buildDayPayload(d);
+                    await setDoc(doc(fbDb, 'users', fbUser.uid, 'wellness', d), payload, { merge: true });
+                }
+                await setDoc(doc(fbDb, 'users', fbUser.uid, 'meta', 'tombstones'), {
+                    tombstones: state.tombstones,
+                    goals: state.goals,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                if (includeTasks12) {
+                    await pushTasks12WeekToFirestore();
+                }
+                updateSyncPill('synced', fbUser.email || 'Cloud Synced');
+            } catch (err) {
+                console.error('Firestore push error:', err);
+                updateSyncPill('error', 'Sync Error');
+            }
+        }
+
+        function saveState(affectedDates = [], includeTasks12 = false) {
+            state.updatedAt = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (fbUser && (affectedDates.length || includeTasks12)) {
+                pushDatesToFirestore(affectedDates, includeTasks12);
+            }
+        }
+
+        function recordDeletion(collectionKey, item) {
+            if (!item) return;
+            state.tombstones[collectionKey][String(item.id)] = Date.now();
+        }
+
+        async function pullAndMergeFromFirestore() {
+            if (!fbDb || !fbUser) return;
+            updateSyncPill('syncing', 'Pulling...');
+            try {
+                const snap = await getDocs(collection(fbDb, 'users', fbUser.uid, 'wellness'));
+                let remoteTombstones = { sleep: {}, meals: {}, treats: {}, exercises: {}, tasks12Week: {} };
+                const remoteSleep = [], remoteMeals = [], remoteTreats = [], remoteExercises = [];
+
+                snap.forEach(docSnap => {
+                    if (docSnap.id === 'meta') return;
+                    const data = docSnap.data() || {};
+                    (data.sleep || []).forEach(x => remoteSleep.push(x));
+                    (data.meals || []).forEach(x => remoteMeals.push(x));
+                    (data.treats || []).forEach(x => remoteTreats.push(x));
+                    (data.exercises || []).forEach(x => remoteExercises.push(x));
+                    if (data.goals) state.goals = { ...state.goals, ...data.goals };
+                });
+
+                // Check meta tombstones doc if present
+                const metaSnap = await getDocs(collection(fbDb, 'users', fbUser.uid, 'meta'));
+                metaSnap.forEach(m => {
+                    const md = m.data() || {};
+                    if (md.tombstones) {
+                        for (const k of ['sleep', 'meals', 'treats', 'exercises', 'tasks12Week']) {
+                            Object.entries(md.tombstones[k] || {}).forEach(([id, ts]) => {
+                                remoteTombstones[k][id] = Math.max(remoteTombstones[k][id] || 0, ts || 0);
+                            });
+                        }
+                    }
+                    if (md.goals) state.goals = { ...state.goals, ...md.goals };
+                });
+
+                // Check wellness_meta/tasks12Week
+                let remoteTasks12 = null;
+                const wMetaSnap = await getDocs(collection(fbDb, 'users', fbUser.uid, 'wellness_meta'));
+                wMetaSnap.forEach(wm => {
+                    if (wm.id === 'tasks12Week') {
+                        const wd = wm.data() || {};
+                        remoteTasks12 = wd.tasks12Week || null;
+                        Object.entries(wd.tombstones || {}).forEach(([id, ts]) => {
+                            remoteTombstones.tasks12Week[id] = Math.max(remoteTombstones.tasks12Week[id] || 0, ts || 0);
+                        });
+                    }
+                });
+
+                const mSleep = mergeCollections(state.sleep, remoteSleep, state.tombstones.sleep, remoteTombstones.sleep);
+                const mMeals = mergeCollections(state.meals, remoteMeals, state.tombstones.meals, remoteTombstones.meals);
+                const mTreats = mergeCollections(state.treats, remoteTreats, state.tombstones.treats, remoteTombstones.treats);
+                const mEx = mergeCollections(state.exercises, remoteExercises, state.tombstones.exercises, remoteTombstones.exercises);
+                const mTasks12 = mergeTasks12Week(state.tasks12Week, remoteTasks12, state.tombstones.tasks12Week, remoteTombstones.tasks12Week);
+
+                state.sleep = mSleep.items;
+                state.meals = mMeals.items;
+                state.treats = mTreats.items;
+                state.exercises = mEx.items;
+                state.tasks12Week = mTasks12.data;
+                state.tombstones = {
+                    sleep: mSleep.tombstones,
+                    meals: mMeals.tombstones,
+                    treats: mTreats.tombstones,
+                    exercises: mEx.tombstones,
+                    tasks12Week: mTasks12.tombstones
+                };
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                document.getElementById('sleepTargetInput').value = state.goals.sleepHours;
+                document.getElementById('proteinTargetInput').value = state.goals.proteinGrams;
+                document.getElementById('fatTargetInput').value = state.goals.fatGrams;
+
+                const allDates = new Set([
+                    ...state.sleep.map(x => x.date),
+                    ...state.meals.map(x => x.date),
+                    ...state.treats.map(x => x.date),
+                    ...state.exercises.map(x => x.date)
+                ]);
+                await pushDatesToFirestore([...allDates], true);
+                refreshAll();
+                showToast('Synced with Cloud Firestore');
+            } catch (err) {
+                console.error('Firestore pull error:', err);
+                updateSyncPill('error', 'Sync Error');
+            }
+        }
+
+        // ---------- Firebase Setup ----------
+        function loadSavedFirebaseConfig() {
+            try {
+                const raw = localStorage.getItem(FB_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        async function initFirebaseFromSavedConfig() {
+            if (fbUnsubAuth) { fbUnsubAuth(); fbUnsubAuth = null; }
+            fbUser = null;
+            fbAuth = null;
+            fbDb = null;
+
+            const existing = getApps();
+            for (const app of existing) {
+                try { await deleteApp(app); } catch {}
+            }
+
+            const cfg = loadSavedFirebaseConfig();
+            if (!cfg || !cfg.apiKey || !cfg.projectId) {
+                updateSyncPill('local', 'Local Only');
+                return;
+            }
+
+            try {
+                fbApp = initializeApp({
+                    apiKey: cfg.apiKey,
+                    authDomain: cfg.authDomain || `${cfg.projectId}.firebaseapp.com`,
+                    projectId: cfg.projectId
+                });
+                fbAuth = getAuth(fbApp);
+                fbDb = getFirestore(fbApp);
+                updateSyncPill('local', 'Cloud Ready');
+
+                fbUnsubAuth = onAuthStateChanged(fbAuth, async (user) => {
+                    fbUser = user;
+                    if (user) {
+                        updateSyncPill('syncing', 'Syncing...');
+                        await pullAndMergeFromFirestore();
+                    } else {
+                        updateSyncPill('local', 'Signed Out');
+                    }
+                });
+            } catch (err) {
+                console.error('Firebase init failed:', err);
+                updateSyncPill('error', 'Config Error');
+            }
+        }
+
+        // ---------- Tab Switching ----------
+        function switchTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                btn.className = isActive
+                    ? 'tab-btn flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md shadow-indigo-900/40'
+                    : 'tab-btn flex-1 min-w-[110px] py-2.5 px-4 rounded-xl text-sm font-medium transition flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70';
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+            });
+            refreshAll();
+        }
+
+        // ---------- Aggregation ----------
+        function getDaySummary(dateStr) {
+            const sleepLogs = state.sleep.filter(s => s.date === dateStr);
+            const sleepMins = sleepLogs.reduce((sum, s) => sum + s.durationMinutes, 0);
+            const meals = state.meals.filter(m => m.date === dateStr);
+            const protein = meals.reduce((sum, m) => sum + Number(m.protein || 0), 0);
+            const fat = meals.reduce((sum, m) => sum + Number(m.fat || 0), 0);
+            const treats = state.treats.filter(t => t.date === dateStr);
+            const exercises = state.exercises.filter(e => e.date === dateStr);
+            const exerciseMins = exercises.reduce((sum, e) => sum + Number(e.duration || 0), 0);
+
+            return {
+                date: dateStr,
+                sleepMins,
+                sleepCount: sleepLogs.length,
+                protein: Math.round(protein * 10) / 10,
+                fat: Math.round(fat * 10) / 10,
+                mealsCount: meals.length,
+                treatsCount: treats.length,
+                exerciseMins,
+                exerciseCount: exercises.length
+            };
+        }
+
+        // ---------- Renders ----------
+        function renderOverview() {
+            document.getElementById('overviewDateLabel').textContent = fmtDateShort(selectedDate);
+            const s = getDaySummary(selectedDate);
+            document.getElementById('ovSleepVal').textContent = s.sleepCount ? fmtDuration(s.sleepMins) : '—';
+            document.getElementById('ovSleepSub').textContent = s.sleepCount ? `Goal: ${fmtDuration(state.goals.sleepHours * 60)}` : 'Not logged for this date';
+            document.getElementById('ovMacrosVal').textContent = `${s.protein}g / ${s.fat}g`;
+            document.getElementById('ovMacrosSub').textContent = `${s.mealsCount} meal${s.mealsCount === 1 ? '' : 's'} logged`;
+            document.getElementById('ovTreatsVal').textContent = s.treatsCount;
+            document.getElementById('ovTreatsSub').textContent = s.treatsCount === 0 ? 'No sweets or unhealthy drinks' : 'Logged today';
+            document.getElementById('ovExerciseVal').textContent = `${s.exerciseMins} min`;
+            document.getElementById('ovExerciseSub').textContent = `${s.exerciseCount} session${s.exerciseCount === 1 ? '' : 's'} logged`;
+
+            const dates = getLastNDates(7).reverse();
+            document.getElementById('overviewTableBody').innerHTML = dates.map(d => {
+                const row = getDaySummary(d);
+                const isSelected = d === selectedDate;
+                return `
+                    <tr class="${isSelected ? 'bg-indigo-500/10' : 'hover:bg-slate-800/40'} transition">
+                        <td class="py-3 px-5 font-medium text-white whitespace-nowrap">${fmtDateShort(d)} ${isSelected ? '<span class="ml-1.5 text-[10px] uppercase px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200">Selected</span>' : ''}</td>
+                        <td class="py-3 px-4 text-slate-300">${row.sleepCount ? (row.sleepMins / 60).toFixed(1) + 'h' : '—'}</td>
+                        <td class="py-3 px-4 text-emerald-300 font-medium">${row.protein}g</td>
+                        <td class="py-3 px-4 text-amber-300 font-medium">${row.fat}g</td>
+                        <td class="py-3 px-4 ${row.treatsCount > 0 ? 'text-amber-300' : 'text-slate-400'}">${row.treatsCount}</td>
+                        <td class="py-3 px-5 text-right text-violet-300 font-medium">${row.exerciseMins} min</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateSleepLivePreview() {
+            const mins = calcSleepMinutes(document.getElementById('sleepTimeInput').value, document.getElementById('wakeTimeInput').value);
+            document.getElementById('sleepLivePreview').textContent = fmtDuration(mins);
+            const targetMins = state.goals.sleepHours * 60;
+            const badge = document.getElementById('sleepLiveBadge');
+            if (Math.abs(mins - targetMins) <= 15) {
+                badge.textContent = 'On target';
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+            } else if (mins > targetMins) {
+                badge.textContent = `+${fmtDuration(mins - targetMins)}`;
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/25';
+            } else {
+                badge.textContent = `-${fmtDuration(targetMins - mins)}`;
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25';
+            }
+        }
+
+        function renderSleep() {
+            updateSleepLivePreview();
+            const count = state.sleep.length;
+            document.getElementById('sleepStatCount').textContent = count;
+            if (!count) {
+                document.getElementById('sleepStatAvg').textContent = '—';
+                document.getElementById('sleepStatLast').textContent = '—';
+                document.getElementById('sleepStatTarget').textContent = '0%';
+            } else {
+                const totalMins = state.sleep.reduce((s, e) => s + e.durationMinutes, 0);
+                document.getElementById('sleepStatAvg').textContent = fmtDuration(totalMins / count);
+                const sorted = [...state.sleep].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+                document.getElementById('sleepStatLast').textContent = fmtDuration(sorted[0].durationMinutes);
+                const met = state.sleep.filter(e => e.durationMinutes >= state.goals.sleepHours * 60 - 15).length;
+                document.getElementById('sleepStatTarget').textContent = `${Math.round((met / count) * 100)}%`;
+            }
+
+            const empty = count === 0;
+            document.getElementById('sleepTableEmpty').classList.toggle('hidden', !empty);
+            const tbody = document.getElementById('sleepTableBody');
+            tbody.innerHTML = empty ? '' : [...state.sleep]
+                .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+                .map(e => `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-5 font-medium text-white whitespace-nowrap">${fmtDateShort(e.date)}</td>
+                        <td class="py-3 px-4 text-slate-300">${e.sleepTime}</td>
+                        <td class="py-3 px-4 text-slate-300">${e.wakeTime}</td>
+                        <td class="py-3 px-4 font-semibold ${e.durationMinutes >= state.goals.sleepHours * 60 - 15 ? 'text-emerald-300' : 'text-amber-300'}">${fmtDuration(e.durationMinutes)}</td>
+                        <td class="py-3 px-4 text-slate-400 max-w-xs truncate">${safeText(e.notes) || '—'}</td>
+                        <td class="py-3 px-5 text-right whitespace-nowrap space-x-1">
+                            <button data-edit-sleep="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/10" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button data-del-sleep="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            document.getElementById('sleepChartEmpty').classList.toggle('hidden', !empty);
+            if (charts.sleep) charts.sleep.destroy();
+            if (!empty && activeTab === 'sleep') {
+                const recent = [...state.sleep].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id).slice(-14);
+                charts.sleep = new Chart(document.getElementById('sleepChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: recent.map(e => { const [, m, d] = e.date.split('-'); return `${+m}/${+d}`; }),
+                        datasets: [
+                            { label: 'Sleep (hrs)', data: recent.map(e => +(e.durationMinutes / 60).toFixed(2)), backgroundColor: recent.map(e => e.durationMinutes >= state.goals.sleepHours * 60 - 15 ? 'rgba(99,102,241,0.85)' : 'rgba(245,158,11,0.75)'), borderRadius: 8, maxBarThickness: 36, order: 2 },
+                            { type: 'line', label: 'Target', data: recent.map(() => state.goals.sleepHours), borderColor: 'rgba(52,211,153,0.9)', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, order: 1 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: Math.max(10, state.goals.sleepHours + 2), grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+                });
+            }
+        }
+
+        function renderFood() {
+            document.getElementById('foodDateLabel').textContent = fmtDateShort(selectedDate);
+            const day = getDaySummary(selectedDate);
+            const pGoal = state.goals.proteinGrams || 120;
+            const fGoal = state.goals.fatGrams || 65;
+            const pPct = Math.round((day.protein / pGoal) * 100);
+            const fPct = Math.round((day.fat / fGoal) * 100);
+
+            document.getElementById('foodProteinRatio').textContent = `${day.protein}g / ${pGoal}g`;
+            document.getElementById('foodProteinBar').style.width = `${Math.min(100, pPct)}%`;
+            document.getElementById('foodProteinPct').textContent = `${pPct}% of daily target`;
+
+            document.getElementById('foodFatRatio').textContent = `${day.fat}g / ${fGoal}g`;
+            document.getElementById('foodFatBar').style.width = `${Math.min(100, fPct)}%`;
+            document.getElementById('foodFatPct').textContent = `${fPct}% of daily target`;
+
+            const mealsToday = state.meals.filter(m => m.date === selectedDate);
+            document.getElementById('selectedDateMealsList').innerHTML = mealsToday.length
+                ? mealsToday.map(m => `
+                    <div class="flex items-center justify-between bg-slate-800/60 border border-slate-700/60 rounded-xl px-3.5 py-2.5 text-sm">
+                        <div class="min-w-0">
+                            <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-medium">${safeText(m.type)}</span>
+                            <div class="font-medium text-white truncate">${safeText(m.name)}</div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 ml-2">
+                            <span class="text-xs text-slate-300"><strong class="text-emerald-300">${m.protein}g</strong> P • <strong class="text-amber-300">${m.fat}g</strong> F</span>
+                            <button data-del-meal="${m.id}" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-slate-500">No meals logged for this date.</p>';
+
+            const treatsToday = state.treats.filter(t => t.date === selectedDate);
+            document.getElementById('treatsCountBadge').textContent = `${treatsToday.length} today`;
+            document.getElementById('selectedDateTreatsList').innerHTML = treatsToday.length
+                ? treatsToday.map(t => `
+                    <div class="flex items-center justify-between bg-slate-800/60 border border-slate-700/60 rounded-xl px-3.5 py-2.5 text-sm">
+                        <div class="min-w-0">
+                            <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded ${t.category === 'Sweet' ? 'bg-pink-500/15 text-pink-300' : 'bg-amber-500/15 text-amber-300'}">${safeText(t.category)}</span>
+                            <div class="font-medium text-white truncate mt-0.5">${safeText(t.name)} ${t.quantity ? `<span class="text-xs text-slate-400 font-normal">(${safeText(t.quantity)})</span>` : ''}</div>
+                        </div>
+                        <button data-del-treat="${t.id}" class="text-slate-500 hover:text-rose-400 ml-2"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-slate-500">No sweets or unhealthy drinks logged today.</p>';
+
+            const dateSet = new Set([...state.meals.map(m => m.date), ...state.treats.map(t => t.date)]);
+            const allDates = [...dateSet].sort((a, b) => b.localeCompare(a));
+            document.getElementById('foodTableEmpty').classList.toggle('hidden', allDates.length > 0);
+            document.getElementById('foodSummaryTableBody').innerHTML = allDates.map(d => {
+                const s = getDaySummary(d);
+                return `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-5 font-medium text-white">${fmtDateShort(d)}</td>
+                        <td class="py-3 px-4 text-emerald-300 font-medium">${s.protein}g</td>
+                        <td class="py-3 px-4 text-amber-300 font-medium">${s.fat}g</td>
+                        <td class="py-3 px-4 text-slate-300">${s.mealsCount}</td>
+                        <td class="py-3 px-5 text-right ${s.treatsCount > 0 ? 'text-amber-300 font-medium' : 'text-slate-400'}">${s.treatsCount}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('foodChartEmpty').classList.toggle('hidden', allDates.length > 0);
+            if (charts.food) charts.food.destroy();
+            if (allDates.length > 0 && activeTab === 'food') {
+                const recentDates = [...allDates].reverse().slice(-14);
+                charts.food = new Chart(document.getElementById('foodChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: recentDates.map(d => { const [, m, dayNum] = d.split('-'); return `${+m}/${+dayNum}`; }),
+                        datasets: [
+                            { label: 'Protein (g)', data: recentDates.map(d => getDaySummary(d).protein), backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 6 },
+                            { label: 'Fat (g)', data: recentDates.map(d => getDaySummary(d).fat), backgroundColor: 'rgba(245,158,11,0.8)', borderRadius: 6 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+                });
+            }
+        }
+
+        function renderExercise() {
+            const todayMins = state.exercises.filter(e => e.date === selectedDate).reduce((s, e) => s + Number(e.duration), 0);
+            const last7 = new Set(getLastNDates(7));
+            const weekEntries = state.exercises.filter(e => last7.has(e.date));
+            const weekMins = weekEntries.reduce((s, e) => s + Number(e.duration), 0);
+
+            document.getElementById('exStatToday').textContent = `${todayMins} min`;
+            document.getElementById('exStatWeekMins').textContent = `${weekMins} min`;
+            document.getElementById('exStatWeekSessions').textContent = weekEntries.length;
+
+            const empty = state.exercises.length === 0;
+            document.getElementById('exTableEmpty').classList.toggle('hidden', !empty);
+            document.getElementById('exTableBody').innerHTML = empty ? '' : [...state.exercises]
+                .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
+                .map(e => {
+                    const intColor = e.intensity === 'High' ? 'text-rose-300 bg-rose-500/15' : e.intensity === 'Moderate' ? 'text-violet-300 bg-violet-500/15' : 'text-sky-300 bg-sky-500/15';
+                    return `
+                        <tr class="hover:bg-slate-800/40 transition">
+                            <td class="py-3 px-5 font-medium text-white whitespace-nowrap">${fmtDateShort(e.date)}</td>
+                            <td class="py-3 px-4 text-slate-200">${safeText(e.type)}</td>
+                            <td class="py-3 px-4 font-semibold text-violet-300">${e.duration} min</td>
+                            <td class="py-3 px-4"><span class="text-xs px-2 py-0.5 rounded-full ${intColor}">${safeText(e.intensity)}</span></td>
+                            <td class="py-3 px-4 text-slate-400 max-w-xs truncate">${safeText(e.notes) || '—'}</td>
+                            <td class="py-3 px-5 text-right whitespace-nowrap space-x-1">
+                                <button data-edit-ex="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/10" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button data-del-ex="${e.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            document.getElementById('exerciseChartEmpty').classList.toggle('hidden', !empty);
+            if (charts.exercise) charts.exercise.destroy();
+            if (!empty && activeTab === 'exercise') {
+                const last14 = getLastNDates(14);
+                charts.exercise = new Chart(document.getElementById('exerciseChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: last14.map(d => { const [, m, dayNum] = d.split('-'); return `${+m}/${+dayNum}`; }),
+                        datasets: [{ label: 'Minutes', data: last14.map(d => getDaySummary(d).exerciseMins), backgroundColor: 'rgba(139,92,246,0.85)', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+                });
+            }
+        }
+
+        // ---------- 12-Week Tasks Render ----------
+        function getActiveWeek12() {
+            const t12 = state.tasks12Week;
+            const wNum = t12.selectedWeek || 1;
+            if (!t12.weeks[wNum]) t12.weeks[wNum] = createBlankWeek12(wNum);
+            return t12.weeks[wNum];
+        }
+
+        function renderTasks12Week() {
+            const t12 = state.tasks12Week;
+            const week = getActiveWeek12();
+            const wNum = t12.selectedWeek;
+
+            document.getElementById('tasks12DurationInput').value = t12.duration || '';
+            document.getElementById('goalAInput').value = t12.goals?.A || '';
+            document.getElementById('goalBInput').value = t12.goals?.B || '';
+            document.getElementById('goalCInput').value = t12.goals?.C || '';
+
+            document.getElementById('week12Tabs').innerHTML = Array.from({ length: 14 }, (_, i) => i + 1).map(n => {
+                const active = n === wNum;
+                return `<button type="button" data-select-week12="${n}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition ${
+                    active ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800/80'
+                }">W${n}</button>`;
+            }).join('');
+
+            document.getElementById('week12Heading').textContent = `Week ${wNum} — Focus & Execution`;
+
+            const plannedTotal = week.tasks.reduce((s, t) => s + (Number(t.planned) || 0), 0);
+            const actualTotal = week.tasks.reduce((s, t) => s + (Number(t.actual) || 0), 0);
+            document.getElementById('week12HoursBadge').textContent = `${actualTotal}h / ${plannedTotal}h planned`;
+
+            const scoreItems = [
+                ...week.tasks.map(t => Number(t.pct) || 0),
+                ...week.focus.map(f => Number(f.pct) || 0),
+                ...week.habits.map(h => Number(h.pct) || 0)
+            ];
+            const scorePct = scoreItems.length ? Math.round(scoreItems.reduce((a, b) => a + b, 0) / scoreItems.length) : 0;
+            document.getElementById('week12ScoreText').textContent = `${scorePct}%`;
+            document.getElementById('week12ScoreBar').style.width = `${Math.min(100, scorePct)}%`;
+
+            // Focus list
+            document.getElementById('week12FocusList').innerHTML = week.focus.length
+                ? week.focus.map(f => `
+                    <div class="flex items-center gap-2 bg-slate-800/60 border border-slate-700/60 rounded-xl px-3 py-2">
+                        <input type="text" data-focus-label="${f.id}" value="${safeText(f.label)}" placeholder="Focus item..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
+                        <input type="number" min="0" max="100" data-focus-pct="${f.id}" value="${f.pct}" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-center text-indigo-200 focus:outline-none" />
+                        <span class="text-xs text-slate-400">%</span>
+                        <button type="button" data-del-focus="${f.id}" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-slate-500">No focus items yet. Click "+ Add Focus".</p>';
+
+            // Priority buckets
+            ['red', 'yellow', 'green', 'extra'].forEach(bucket => {
+                const items = week.tasks.filter(t => t.priority === bucket);
+                document.getElementById(`bucket-${bucket}`).innerHTML = items.length
+                    ? items.map(t => {
+                        const done = (Number(t.pct) || 0) >= 100;
+                        return `
+                            <div class="bg-slate-800/65 border border-slate-700/60 rounded-xl p-2.5 space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <button type="button" data-toggle-task12="${t.id}" class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${done ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300' : 'border-slate-600 text-transparent hover:border-slate-400'}" title="Toggle complete">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <input type="text" data-task12-title="${t.id}" value="${safeText(t.title)}" placeholder="Task title..." class="flex-1 bg-transparent text-sm ${done ? 'line-through text-slate-400' : 'text-white'} placeholder-slate-500 focus:outline-none" />
+                                    <button type="button" data-del-task12="${t.id}" class="text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 pl-7">
+                                    <label class="flex items-center gap-1">Plan <input type="number" min="0" step="0.5" data-task12-planned="${t.id}" value="${t.planned}" class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-white focus:outline-none" />h</label>
+                                    <label class="flex items-center gap-1">Took <input type="number" min="0" step="0.5" data-task12-actual="${t.id}" value="${t.actual}" class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-white focus:outline-none" />h</label>
+                                    <label class="flex items-center gap-1">% <input type="number" min="0" max="100" data-task12-pct="${t.id}" value="${t.pct}" class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-indigo-200 focus:outline-none" /></label>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')
+                    : '<p class="text-xs text-slate-500">No tasks in this bucket yet.</p>';
+            });
+
+            // Habits list
+            document.getElementById('week12HabitsList').innerHTML = week.habits.length
+                ? week.habits.map(h => `
+                    <div class="flex items-center gap-2 bg-slate-800/60 border border-slate-700/60 rounded-xl px-3 py-2">
+                        <input type="text" data-habit12-label="${h.id}" value="${safeText(h.label)}" placeholder="Habit name..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
+                        <input type="number" min="0" max="100" data-habit12-pct="${h.id}" value="${h.pct}" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-center text-emerald-200 focus:outline-none" />
+                        <span class="text-xs text-slate-400">%</span>
+                        <button type="button" data-del-habit12="${h.id}" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-slate-500">No habits yet. Click "+ Add Habit".</p>';
+
+            // Daily themes
+            document.getElementById('week12ThemesGrid').innerHTML = WEEK_DAYS.map(day => `
+                <div class="bg-slate-800/55 border border-slate-700/60 rounded-xl p-2.5">
+                    <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">${day}</label>
+                    <input type="text" data-theme12-day="${day}" value="${safeText(week.themes?.[day] || '')}" placeholder="Theme..." class="w-full bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none" />
+                </div>
+            `).join('');
+
+            // Chart
+            const hasHours = week.tasks.some(t => (Number(t.planned) || 0) > 0 || (Number(t.actual) || 0) > 0);
+            document.getElementById('tasks12ChartEmpty').classList.toggle('hidden', hasHours);
+            if (charts.tasks12) charts.tasks12.destroy();
+            if (hasHours && activeTab === 'tasks') {
+                const buckets = ['red', 'yellow', 'green', 'extra'];
+                const labels = ['Red', 'Yellow', 'Green', 'Extra'];
+                const plannedData = buckets.map(b => week.tasks.filter(t => t.priority === b).reduce((s, t) => s + (Number(t.planned) || 0), 0));
+                const actualData = buckets.map(b => week.tasks.filter(t => t.priority === b).reduce((s, t) => s + (Number(t.actual) || 0), 0));
+                charts.tasks12 = new Chart(document.getElementById('tasks12Chart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Planned (h)', data: plannedData, backgroundColor: 'rgba(129,140,248,0.65)', borderRadius: 6 },
+                            { label: 'Actual (h)', data: actualData, backgroundColor: 'rgba(52,211,153,0.8)', borderRadius: 6 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+                });
+            }
+        }
+
+        function refreshAll() {
+            renderOverview();
+            renderSleep();
+            renderFood();
+            renderExercise();
+            renderTasks12Week();
+            lucide.createIcons();
+        }
+
+        // ---------- Delegated Row Actions ----------
+        document.addEventListener('click', (e) => {
+            const editSleepBtn = e.target.closest('[data-edit-sleep]');
+            if (editSleepBtn) {
+                const entry = state.sleep.find(x => String(x.id) === editSleepBtn.dataset.editSleep);
+                if (!entry) return;
+                document.getElementById('sleepEditId').value = entry.id;
+                document.getElementById('sleepDateInput').value = entry.date;
+                document.getElementById('sleepTimeInput').value = entry.sleepTime;
+                document.getElementById('wakeTimeInput').value = entry.wakeTime;
+                document.getElementById('sleepNotesInput').value = entry.notes || '';
+                document.getElementById('sleepFormTitle').textContent = 'Edit Sleep Session';
+                document.getElementById('sleepCancelEditBtn').classList.remove('hidden');
+                updateSleepLivePreview();
+                return;
+            }
+            const delSleepBtn = e.target.closest('[data-del-sleep]');
+            if (delSleepBtn) {
+                const entry = state.sleep.find(x => String(x.id) === delSleepBtn.dataset.delSleep);
+                if (!entry) return;
+                recordDeletion('sleep', entry);
+                state.sleep = state.sleep.filter(x => x.id !== entry.id);
+                saveState([entry.date]);
+                refreshAll();
+                showToast('Sleep entry deleted');
+                return;
+            }
+            const delMealBtn = e.target.closest('[data-del-meal]');
+            if (delMealBtn) {
+                const item = state.meals.find(x => String(x.id) === delMealBtn.dataset.delMeal);
+                if (!item) return;
+                recordDeletion('meals', item);
+                state.meals = state.meals.filter(x => x.id !== item.id);
+                saveState([item.date]);
+                refreshAll();
+                showToast('Meal removed');
+                return;
+            }
+            const delTreatBtn = e.target.closest('[data-del-treat]');
+            if (delTreatBtn) {
+                const item = state.treats.find(x => String(x.id) === delTreatBtn.dataset.delTreat);
+                if (!item) return;
+                recordDeletion('treats', item);
+                state.treats = state.treats.filter(x => x.id !== item.id);
+                saveState([item.date]);
+                refreshAll();
+                showToast('Item removed');
+                return;
+            }
+            const editExBtn = e.target.closest('[data-edit-ex]');
+            if (editExBtn) {
+                const entry = state.exercises.find(x => String(x.id) === editExBtn.dataset.editEx);
+                if (!entry) return;
+                document.getElementById('exEditId').value = entry.id;
+                document.getElementById('exDateInput').value = entry.date;
+                document.getElementById('exDurationInput').value = entry.duration;
+                document.getElementById('exIntensityInput').value = entry.intensity;
+                document.getElementById('exNotesInput').value = entry.notes || '';
+                const select = document.getElementById('exTypeSelect');
+                const options = [...select.options].map(o => o.value);
+                if (options.includes(entry.type)) {
+                    select.value = entry.type;
+                    document.getElementById('exCustomTypeWrapper').classList.add('hidden');
+                } else {
+                    select.value = 'Other';
+                    document.getElementById('exCustomTypeWrapper').classList.remove('hidden');
+                    document.getElementById('exCustomTypeInput').value = entry.type;
+                }
+                document.getElementById('exFormTitle').textContent = 'Edit Workout';
+                document.getElementById('exCancelEditBtn').classList.remove('hidden');
+                return;
+            }
+            const delExBtn = e.target.closest('[data-del-ex]');
+            if (delExBtn) {
+                const item = state.exercises.find(x => String(x.id) === delExBtn.dataset.delEx);
+                if (!item) return;
+                recordDeletion('exercises', item);
+                state.exercises = state.exercises.filter(x => x.id !== item.id);
+                saveState([item.date]);
+                refreshAll();
+                showToast('Workout deleted');
+                return;
+            }
+
+            // 12-Week Tasks actions
+            const weekTab = e.target.closest('[data-select-week12]');
+            if (weekTab) {
+                state.tasks12Week.selectedWeek = Number(weekTab.dataset.selectWeek12) || 1;
+                saveState([], true);
+                renderTasks12Week();
+                lucide.createIcons();
+                return;
+            }
+            const addTaskBtn = e.target.closest('[data-add-task-bucket]');
+            if (addTaskBtn) {
+                const week = getActiveWeek12();
+                week.tasks.push({
+                    id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    priority: addTaskBtn.dataset.addTaskBucket,
+                    title: '',
+                    planned: 0,
+                    actual: 0,
+                    pct: 0,
+                    updatedAt: Date.now()
+                });
+                saveState([], true);
+                renderTasks12Week();
+                lucide.createIcons();
+                return;
+            }
+            const toggleTaskBtn = e.target.closest('[data-toggle-task12]');
+            if (toggleTaskBtn) {
+                const week = getActiveWeek12();
+                const task = week.tasks.find(t => String(t.id) === toggleTaskBtn.dataset.toggleTask12);
+                if (!task) return;
+                task.pct = (Number(task.pct) || 0) >= 100 ? 0 : 100;
+                task.updatedAt = Date.now();
+                saveState([], true);
+                renderTasks12Week();
+                lucide.createIcons();
+                return;
+            }
+            const delTaskBtn = e.target.closest('[data-del-task12]');
+            if (delTaskBtn) {
+                const week = getActiveWeek12();
+                const id = delTaskBtn.dataset.delTask12;
+                state.tombstones.tasks12Week[id] = Date.now();
+                week.tasks = week.tasks.filter(t => String(t.id) !== id);
+                saveState([], true);
+                renderTasks12Week();
+                lucide.createIcons();
+                return;
+            }
+            const delFocusBtn = e.target.closest('[data-del-focus]');
+            if (delFocusBtn) {
+                const week = getActiveWeek12();
+                const id = delFocusBtn.dataset.delFocus;
+                state.tombstones.tasks12Week[id] = Date.now();
+                week.focus = week.focus.filter(f => String(f.id) !== id);
+                saveState([], true);
+                renderTasks12Week();
+                lucide.createIcons();
+                return;
+            }
+            const delHabitBtn = e.target.closest('[data-del-habit12]');
+            if (delHabitBtn) {
+                const week = getActiveWeek12();
+                const id = delHabitBtn.dataset.delHabit12;
+                state.tombstones.tasks12Week[id] = Date.now();
+                week.habits = week.habits.filter(h => String(h.id) !== id);
+                saveState([], true);
+                renderTasks12Week();
+                lucide.createIcons();
+            }
+        });
+
+        // Inline edits for 12-Week Tasks
+        document.getElementById('tab-tasks').addEventListener('change', (e) => {
+            const el = e.target;
+            const t12 = state.tasks12Week;
+            const week = getActiveWeek12();
+
+            if (el.id === 'tasks12DurationInput') t12.duration = el.value;
+            else if (el.id === 'goalAInput') t12.goals.A = el.value;
+            else if (el.id === 'goalBInput') t12.goals.B = el.value;
+            else if (el.id === 'goalCInput') t12.goals.C = el.value;
+            else if (el.dataset.focusLabel) {
+                const f = week.focus.find(x => String(x.id) === el.dataset.focusLabel);
+                if (f) { f.label = el.value; f.updatedAt = Date.now(); }
+            } else if (el.dataset.focusPct) {
+                const f = week.focus.find(x => String(x.id) === el.dataset.focusPct);
+                if (f) { f.pct = Math.max(0, Math.min(100, Number(el.value) || 0)); f.updatedAt = Date.now(); }
+            } else if (el.dataset.task12Title) {
+                const t = week.tasks.find(x => String(x.id) === el.dataset.task12Title);
+                if (t) { t.title = el.value; t.updatedAt = Date.now(); }
+            } else if (el.dataset.task12Planned) {
+                const t = week.tasks.find(x => String(x.id) === el.dataset.task12Planned);
+                if (t) { t.planned = Math.max(0, Number(el.value) || 0); t.updatedAt = Date.now(); }
+            } else if (el.dataset.task12Actual) {
+                const t = week.tasks.find(x => String(x.id) === el.dataset.task12Actual);
+                if (t) { t.actual = Math.max(0, Number(el.value) || 0); t.updatedAt = Date.now(); }
+            } else if (el.dataset.task12Pct) {
+                const t = week.tasks.find(x => String(x.id) === el.dataset.task12Pct);
+                if (t) { t.pct = Math.max(0, Math.min(100, Number(el.value) || 0)); t.updatedAt = Date.now(); }
+            } else if (el.dataset.habit12Label) {
+                const h = week.habits.find(x => String(x.id) === el.dataset.habit12Label);
+                if (h) { h.label = el.value; h.updatedAt = Date.now(); }
+            } else if (el.dataset.habit12Pct) {
+                const h = week.habits.find(x => String(x.id) === el.dataset.habit12Pct);
+                if (h) { h.pct = Math.max(0, Math.min(100, Number(el.value) || 0)); h.updatedAt = Date.now(); }
+            } else if (el.dataset.theme12Day) {
+                week.themes[el.dataset.theme12Day] = el.value;
+            } else {
+                return;
+            }
+
+            t12.updatedAt = Date.now();
+            saveState([], true);
+            renderTasks12Week();
+            lucide.createIcons();
+        });
+
+        document.getElementById('addWeek12FocusBtn').addEventListener('click', () => {
+            const week = getActiveWeek12();
+            week.focus.push({ id: `f_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, label: '', pct: 0, updatedAt: Date.now() });
+            saveState([], true);
+            renderTasks12Week();
+            lucide.createIcons();
+        });
+
+        document.getElementById('addWeek12HabitBtn').addEventListener('click', () => {
+            const week = getActiveWeek12();
+            week.habits.push({ id: `h_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, label: '', pct: 0, updatedAt: Date.now() });
+            saveState([], true);
+            renderTasks12Week();
+            lucide.createIcons();
+        });
+
+        document.getElementById('clear12WeekBtn').addEventListener('click', () => {
+            const wNum = state.tasks12Week.selectedWeek || 1;
+            openModal(`Clear Week ${wNum}?`, `This will remove all focus items, tasks, habits, and daily themes for Week ${wNum}.`, () => {
+                const week = getActiveWeek12();
+                const now = Date.now();
+                week.focus.forEach(x => { state.tombstones.tasks12Week[String(x.id)] = now; });
+                week.tasks.forEach(x => { state.tombstones.tasks12Week[String(x.id)] = now; });
+                week.habits.forEach(x => { state.tombstones.tasks12Week[String(x.id)] = now; });
+                state.tasks12Week.weeks[wNum] = createBlankWeek12(wNum);
+                state.tasks12Week.updatedAt = now;
+                saveState([], true);
+                renderTasks12Week();
+                lucide.createIcons();
+                showToast(`Week ${wNum} cleared`);
+            });
+        });
+
+        // ---------- Sample Data & Exports ----------
+        function loadSampleData() {
+            const base = new Date(selectedDate + 'T00:00:00');
+            const dayOffset = (n) => {
+                const dt = new Date(base);
+                dt.setDate(dt.getDate() - n);
+                return dt.toISOString().split('T')[0];
+            };
+            const now = Date.now();
+
+            state.sleep = [
+                { id: 1, date: dayOffset(6), sleepTime: '23:15', wakeTime: '06:45', notes: 'Restless', updatedAt: now },
+                { id: 2, date: dayOffset(5), sleepTime: '22:45', wakeTime: '07:00', notes: 'Read before bed', updatedAt: now },
+                { id: 3, date: dayOffset(4), sleepTime: '00:10', wakeTime: '06:30', notes: 'Late night', updatedAt: now },
+                { id: 4, date: dayOffset(3), sleepTime: '22:30', wakeTime: '07:15', notes: 'Deep sleep', updatedAt: now },
+                { id: 5, date: dayOffset(2), sleepTime: '23:00', wakeTime: '07:05', notes: 'Steady', updatedAt: now },
+                { id: 6, date: dayOffset(1), sleepTime: '21:45', wakeTime: '06:00', notes: 'Energized', updatedAt: now },
+                { id: 7, date: dayOffset(0), sleepTime: '23:10', wakeTime: '07:15', notes: 'Great morning', updatedAt: now }
+            ].map(s => ({ ...s, durationMinutes: calcSleepMinutes(s.sleepTime, s.wakeTime) }));
+
+            state.meals = [
+                { id: 101, date: dayOffset(0), type: 'Breakfast', name: 'Eggs & Greek yogurt', protein: 32, fat: 16, updatedAt: now },
+                { id: 102, date: dayOffset(0), type: 'Lunch', name: 'Chicken rice bowl', protein: 45, fat: 14, updatedAt: now },
+                { id: 103, date: dayOffset(0), type: 'Dinner', name: 'Salmon & veggies', protein: 38, fat: 22, updatedAt: now },
+                { id: 104, date: dayOffset(1), type: 'Breakfast', name: 'Protein oats', protein: 30, fat: 10, updatedAt: now },
+                { id: 105, date: dayOffset(1), type: 'Lunch', name: 'Beef stir-fry', protein: 42, fat: 18, updatedAt: now }
+            ];
+
+            state.treats = [
+                { id: 201, date: dayOffset(0), name: 'Cookies', category: 'Sweet', quantity: '2 cookies', updatedAt: now },
+                { id: 202, date: dayOffset(1), name: 'Energy Drink', category: 'Unhealthy Drink', quantity: '500ml', updatedAt: now }
+            ];
+
+            state.exercises = [
+                { id: 301, date: dayOffset(0), type: 'Exercise Bike / HIIT', duration: 30, intensity: 'High', notes: '6 sprint intervals', updatedAt: now },
+                { id: 302, date: dayOffset(1), type: 'Walking / Commute', duration: 40, intensity: 'Low', notes: 'Evening walk', updatedAt: now }
+            ];
+
+            const dates = [...new Set([...state.sleep, ...state.meals, ...state.treats, ...state.exercises].map(x => x.date))];
+            saveState(dates);
+            refreshAll();
+            showToast('Sample wellness data loaded');
+        }
+
+        function csvEscape(val) {
+            const s = String(val ?? '');
+            const neutralized = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+            return '"' + neutralized.replace(/"/g, '""') + '"';
+        }
+
+        function shiftIsoDate(dateStr, deltaDays) {
+            const dt = new Date(dateStr + 'T00:00:00');
+            dt.setDate(dt.getDate() + deltaDays);
+            return dt.toISOString().split('T')[0];
+        }
+
+        function openCsvExportModal() {
+            const allDates = [
+                ...state.sleep.map(x => x.date),
+                ...state.meals.map(x => x.date),
+                ...state.treats.map(x => x.date),
+                ...state.exercises.map(x => x.date)
+            ].sort();
+            const endInput = document.getElementById('csvEndDate');
+            const startInput = document.getElementById('csvStartDate');
+            endInput.value = selectedDate;
+            startInput.value = shiftIsoDate(selectedDate, -6);
+            if (allDates.length) {
+                endInput.min = allDates[0];
+                startInput.min = allDates[0];
+            }
+            const m = document.getElementById('csvExportModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCsvExportModal() {
+            const m = document.getElementById('csvExportModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function exportCombinedCSV(options = {}) {
+            const startDate = options.startDate || '';
+            const endDate = options.endDate || '';
+            const includeTasks12 = options.includeTasks12 !== false;
+
+            const allDates = new Set([
+                ...state.sleep.map(x => x.date),
+                ...state.meals.map(x => x.date),
+                ...state.treats.map(x => x.date),
+                ...state.exercises.map(x => x.date)
+            ]);
+
+            const filteredDates = [...allDates]
+                .filter(d => (!startDate || d >= startDate) && (!endDate || d <= endDate))
+                .sort((a, b) => b.localeCompare(a));
+
+            const lines = [];
+            if (filteredDates.length) {
+                const headers = ['Date', 'Sleep Hours', 'Protein (g)', 'Fat (g)', 'Meals Count', 'Sweets & Unhealthy Drinks Count', 'Exercise Minutes', 'Exercise Sessions'];
+                const rows = filteredDates.map(d => {
+                    const s = getDaySummary(d);
+                    return [d, s.sleepCount ? (s.sleepMins / 60).toFixed(2) : '', s.protein, s.fat, s.mealsCount, s.treatsCount, s.exerciseMins, s.exerciseCount].map(csvEscape);
+                });
+                lines.push(headers.map(csvEscape).join(','), ...rows.map(r => r.join(',')));
+            }
+
+            const tRows = [];
+            if (includeTasks12) {
+                for (let w = 1; w <= 14; w++) {
+                    const wk = state.tasks12Week?.weeks?.[w];
+                    if (!wk) continue;
+                    wk.tasks.forEach(t => {
+                        tRows.push([`Week ${w}`, t.priority, t.title || '', t.planned, t.actual, t.pct].map(csvEscape));
+                    });
+                }
+            }
+            if (tRows.length) {
+                if (lines.length) lines.push('');
+                lines.push(['12-Week', 'Priority', 'Task', 'Planned (h)', 'Actual (h)', 'Completion %'].map(csvEscape).join(','), ...tRows.map(r => r.join(',')));
+            }
+
+            if (!lines.length) return showToast('No data in selected range');
+
+            // UTF-8 BOM (\uFEFF) prevents mojibake (文字化け) in Excel/Windows CSV imports
+            const csvContent = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const rangeSuffix = (startDate || endDate) ? `${startDate || 'start'}_to_${endDate || 'end'}` : 'all';
+            a.download = `somnia_wellness_${rangeSuffix}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exported (UTF-8 BOM)');
+        }
+
+        function exportJSONBackup() {
+            const payload = { version: 2, exportedAt: new Date().toISOString(), data: state };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `somnia_backup_${selectedDate}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON backup downloaded');
+        }
+
+        // ---------- Event Wiring ----------
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+        document.getElementById('globalDateInput').addEventListener('change', (e) => {
+            if (!e.target.value) return;
+            selectedDate = e.target.value;
+            document.getElementById('sleepDateInput').value = selectedDate;
+            document.getElementById('exDateInput').value = selectedDate;
+            refreshAll();
+        });
+
+        window.addEventListener('focus', () => {
+            if (fbUser) pullAndMergeFromFirestore();
+        });
+
+        // Auth & Firebase Config Modal
+        document.getElementById('authBtn').addEventListener('click', async () => {
+            if (!fbAuth) {
+                openFirebaseModal();
+                return;
+            }
+            try {
+                if (fbUser) {
+                    await signOut(fbAuth);
+                    showToast('Signed out of Cloud Sync');
+                } else {
+                    await signInWithPopup(fbAuth, new GoogleAuthProvider());
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Sign-in failed — check Firebase Auth domains');
+            }
+        });
+
+        function openFirebaseModal() {
+            const cfg = loadSavedFirebaseConfig() || {};
+            document.getElementById('fbApiKey').value = cfg.apiKey || '';
+            document.getElementById('fbProjectId').value = cfg.projectId || '';
+            document.getElementById('fbAuthDomain').value = cfg.authDomain || '';
+            document.getElementById('fbJsonPaste').value = '';
+            const m = document.getElementById('firebaseModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeFirebaseModal() {
+            const m = document.getElementById('firebaseModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        document.getElementById('openFirebaseConfigBtn').addEventListener('click', openFirebaseModal);
+        document.getElementById('closeFirebaseModalBtn').addEventListener('click', closeFirebaseModal);
+        document.getElementById('cancelFirebaseModalBtn').addEventListener('click', closeFirebaseModal);
+
+        document.getElementById('fbJsonPaste').addEventListener('input', (e) => {
+            try {
+                const obj = JSON.parse(e.target.value.trim());
+                if (obj.apiKey) document.getElementById('fbApiKey').value = obj.apiKey;
+                if (obj.projectId) document.getElementById('fbProjectId').value = obj.projectId;
+                if (obj.authDomain) document.getElementById('fbAuthDomain').value = obj.authDomain;
+            } catch {}
+        });
+
+        document.getElementById('firebaseConfigForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const cfg = {
+                apiKey: document.getElementById('fbApiKey').value.trim(),
+                projectId: document.getElementById('fbProjectId').value.trim(),
+                authDomain: document.getElementById('fbAuthDomain').value.trim()
+            };
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+            closeFirebaseModal();
+            await initFirebaseFromSavedConfig();
+            showToast('Firebase config saved');
+        });
+
+        document.getElementById('clearFirebaseConfigBtn').addEventListener('click', async () => {
+            localStorage.removeItem(FB_CONFIG_KEY);
+            closeFirebaseModal();
+            await initFirebaseFromSavedConfig();
+            showToast('Switched to Local-Only mode');
+        });
+
+        // Goals
+        document.getElementById('sleepTargetInput').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            if (!isNaN(v) && v >= 1 && v <= 16) { state.goals.sleepHours = v; saveState([selectedDate]); refreshAll(); }
+        });
+        document.getElementById('proteinTargetInput').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            if (!isNaN(v) && v >= 20) { state.goals.proteinGrams = v; saveState([selectedDate]); refreshAll(); }
+        });
+        document.getElementById('fatTargetInput').addEventListener('input', (e) => {
+            const v = parseFloat(e.target.value);
+            if (!isNaN(v) && v >= 15) { state.goals.fatGrams = v; saveState([selectedDate]); refreshAll(); }
+        });
+
+        // Sleep form
+        document.getElementById('sleepTimeInput').addEventListener('input', updateSleepLivePreview);
+        document.getElementById('wakeTimeInput').addEventListener('input', updateSleepLivePreview);
+        document.getElementById('sleepCancelEditBtn').addEventListener('click', () => {
+            document.getElementById('sleepEditId').value = '';
+            document.getElementById('sleepFormTitle').textContent = 'Log Sleep Session';
+            document.getElementById('sleepCancelEditBtn').classList.add('hidden');
+            document.getElementById('sleepNotesInput').value = '';
+        });
+        document.getElementById('sleepForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('sleepEditId').value;
+            const date = document.getElementById('sleepDateInput').value;
+            const sleepTime = document.getElementById('sleepTimeInput').value;
+            const wakeTime = document.getElementById('wakeTimeInput').value;
+            const notes = document.getElementById('sleepNotesInput').value.trim();
+            const durationMinutes = calcSleepMinutes(sleepTime, wakeTime);
+            const updatedAt = Date.now();
+            const affected = [date];
+
+            if (editId) {
+                const idx = state.sleep.findIndex(x => String(x.id) === editId);
+                if (idx !== -1) {
+                    affected.push(state.sleep[idx].date);
+                    state.sleep[idx] = { id: Number(editId), date, sleepTime, wakeTime, durationMinutes, notes, updatedAt };
+                }
+                document.getElementById('sleepEditId').value = '';
+                document.getElementById('sleepFormTitle').textContent = 'Log Sleep Session';
+                document.getElementById('sleepCancelEditBtn').classList.add('hidden');
+                showToast('Sleep log updated');
+            } else {
+                state.sleep.push({ id: Date.now(), date, sleepTime, wakeTime, durationMinutes, notes, updatedAt });
+                showToast(`Logged ${fmtDuration(durationMinutes)} of sleep`);
+            }
+            document.getElementById('sleepNotesInput').value = '';
+            saveState(affected);
+            refreshAll();
+        });
+
+        // Meal form
+        document.getElementById('mealForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.meals.push({
+                id: Date.now(),
+                date: selectedDate,
+                type: document.getElementById('mealTypeInput').value,
+                name: document.getElementById('mealNameInput').value.trim(),
+                protein: parseFloat(document.getElementById('mealProteinInput').value) || 0,
+                fat: parseFloat(document.getElementById('mealFatInput').value) || 0,
+                updatedAt: Date.now()
+            });
+            document.getElementById('mealNameInput').value = '';
+            document.getElementById('mealProteinInput').value = '';
+            document.getElementById('mealFatInput').value = '';
+            saveState([selectedDate]);
+            refreshAll();
+            showToast('Meal added');
+        });
+
+        // Treat chips & form
+        document.querySelectorAll('.quick-treat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.treats.push({
+                    id: Date.now(),
+                    date: selectedDate,
+                    name: btn.dataset.quickName,
+                    category: btn.dataset.quickCat,
+                    quantity: btn.dataset.quickQty,
+                    updatedAt: Date.now()
+                });
+                saveState([selectedDate]);
+                refreshAll();
+                showToast(`Added ${btn.dataset.quickName}`);
+            });
+        });
+        document.getElementById('treatForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('treatNameInput').value.trim();
+            state.treats.push({
+                id: Date.now(),
+                date: selectedDate,
+                name,
+                category: document.getElementById('treatCategoryInput').value,
+                quantity: document.getElementById('treatQtyInput').value.trim(),
+                updatedAt: Date.now()
+            });
+            document.getElementById('treatNameInput').value = '';
+            document.getElementById('treatQtyInput').value = '';
+            saveState([selectedDate]);
+            refreshAll();
+            showToast(`Logged ${name}`);
+        });
+
+        // Exercise form
+        document.getElementById('exTypeSelect').addEventListener('change', (e) => {
+            document.getElementById('exCustomTypeWrapper').classList.toggle('hidden', e.target.value !== 'Other');
+        });
+        document.getElementById('exCancelEditBtn').addEventListener('click', () => {
+            document.getElementById('exEditId').value = '';
+            document.getElementById('exFormTitle').textContent = 'Log Workout';
+            document.getElementById('exCancelEditBtn').classList.add('hidden');
+            document.getElementById('exNotesInput').value = '';
+        });
+        document.getElementById('exerciseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('exEditId').value;
+            const date = document.getElementById('exDateInput').value;
+            const selType = document.getElementById('exTypeSelect').value;
+            const type = selType === 'Other' ? (document.getElementById('exCustomTypeInput').value.trim() || 'Other') : selType;
+            const duration = parseInt(document.getElementById('exDurationInput').value, 10) || 0;
+            const intensity = document.getElementById('exIntensityInput').value;
+            const notes = document.getElementById('exNotesInput').value.trim();
+            const updatedAt = Date.now();
+            const affected = [date];
+
+            if (editId) {
+                const idx = state.exercises.findIndex(x => String(x.id) === editId);
+                if (idx !== -1) {
+                    affected.push(state.exercises[idx].date);
+                    state.exercises[idx] = { id: Number(editId), date, type, duration, intensity, notes, updatedAt };
+                }
+                document.getElementById('exEditId').value = '';
+                document.getElementById('exFormTitle').textContent = 'Log Workout';
+                document.getElementById('exCancelEditBtn').classList.add('hidden');
+                showToast('Workout updated');
+            } else {
+                state.exercises.push({ id: Date.now(), date, type, duration, intensity, notes, updatedAt });
+                showToast(`Logged ${duration} min ${type}`);
+            }
+            document.getElementById('exDurationInput').value = '';
+            document.getElementById('exNotesInput').value = '';
+            document.getElementById('exCustomTypeInput').value = '';
+            saveState(affected);
+            refreshAll();
+        });
+
+        // Header actions
+        document.getElementById('loadSampleBtn').addEventListener('click', () => {
+            const hasData = state.sleep.length || state.meals.length || state.treats.length || state.exercises.length;
+            if (hasData) openModal('Load sample data?', 'This will replace your current entries with 7 days of sample wellness data.', loadSampleData);
+            else loadSampleData();
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', openCsvExportModal);
+        document.getElementById('closeCsvModalBtn').addEventListener('click', closeCsvExportModal);
+        document.getElementById('cancelCsvModalBtn').addEventListener('click', closeCsvExportModal);
+        document.querySelectorAll('.csv-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const preset = btn.dataset.csvPreset;
+                const endInput = document.getElementById('csvEndDate');
+                const startInput = document.getElementById('csvStartDate');
+                const endVal = endInput.value || selectedDate;
+                endInput.value = endVal;
+                if (preset === '7d') startInput.value = shiftIsoDate(endVal, -6);
+                else if (preset === '14d') startInput.value = shiftIsoDate(endVal, -13);
+                else if (preset === '30d') startInput.value = shiftIsoDate(endVal, -29);
+                else if (preset === 'all') { startInput.value = ''; endInput.value = ''; }
+            });
+        });
+        document.getElementById('confirmCsvExportBtn').addEventListener('click', () => {
+            const startDate = document.getElementById('csvStartDate').value;
+            const endDate = document.getElementById('csvEndDate').value;
+            const includeTasks12 = document.getElementById('csvIncludeTasks12').checked;
+            if (startDate && endDate && startDate > endDate) {
+                return showToast('Start date must be before end date');
+            }
+            closeCsvExportModal();
+            exportCombinedCSV({ startDate, endDate, includeTasks12 });
+        });
+        document.getElementById('exportJsonBtn').addEventListener('click', exportJSONBackup);
+        document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const parsed = JSON.parse(await file.text());
+                state = normalizeState(parsed.data || parsed);
+                const dates = [...new Set([...state.sleep, ...state.meals, ...state.treats, ...state.exercises].map(x => x.date))];
+                saveState(dates, true);
+                loadState();
+                refreshAll();
+                showToast('JSON backup restored');
+            } catch {
+                showToast('Invalid JSON backup file');
+            }
+            e.target.value = '';
+        });
+
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            openModal('Clear all data?', 'This will delete all logs and record tombstones so they do not reappear on sync.', () => {
+                const now = Date.now();
+                state.sleep.forEach(x => { state.tombstones.sleep[String(x.id)] = now; });
+                state.meals.forEach(x => { state.tombstones.meals[String(x.id)] = now; });
+                state.treats.forEach(x => { state.tombstones.treats[String(x.id)] = now; });
+                state.exercises.forEach(x => { state.tombstones.exercises[String(x.id)] = now; });
+                const dates = [...new Set([...state.sleep, ...state.meals, ...state.treats, ...state.exercises].map(x => x.date))];
+                state.sleep = [];
+                state.meals = [];
+                state.treats = [];
+                state.exercises = [];
+                state.tasks12Week = createDefaultTasks12Week();
+                saveState(dates, true);
+                refreshAll();
+                showToast('All data cleared');
+            });
+        });
+
+        document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+            if (typeof pendingConfirm === 'function') pendingConfirm();
+            closeModal();
+        });
+
+        // Boot
+        document.getElementById('globalDateInput').value = selectedDate;
+        document.getElementById('sleepDateInput').value = selectedDate;
+        document.getElementById('exDateInput').value = selectedDate;
+        loadState();
+        refreshAll();
+        initFirebaseFromSavedConfig();
+    </script>
+</body>
+</html>
